@@ -1,14 +1,9 @@
-"""Sum of divisors for up to 128 integers below 2^62.
-
-Deterministic Miller-Rabin for <2^64 plus Pollard-Brent factoring.
-Reads /input/<id>.in and writes /output/<id>.out (or argv paths / stdin).
-"""
 import os
 import sys
 from math import gcd, isqrt
 
 SMALL = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
-BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)  # exact < 2^64
+BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
 
 
 def is_prime(n):
@@ -35,7 +30,6 @@ def is_prime(n):
 
 
 def rho(n):
-    """A nontrivial factor of composite n (Pollard-Brent, fixed seeds)."""
     if n % 2 == 0:
         return 2
     r = isqrt(n)
@@ -57,7 +51,7 @@ def rho(n):
                 g = gcd(q, n)
                 k += 128
             span *= 2
-        if g == n:  # batch caught both factors: replay it step by step
+        if g == n:
             g = 1
             while g == 1:
                 ys = (ys * ys + c) % n
@@ -93,32 +87,23 @@ def sigma(x, cache={}):
 
 
 def solve(data):
-    nums = list(map(int, data.split()))
-    if not nums:
-        return ""
-    return "\n".join(str(sigma(x)) for x in nums[1:1 + nums[0]]) + "\n"
+    n = list(map(int, data.split()))
+    return "".join(str(sigma(x)) + "\n" for x in n[1:1 + n[0]]) if n else ""
 
 
 def run(src, dst):
-    with open(src) as f:
-        text = solve(f.read())
     os.makedirs(os.path.dirname(dst) or ".", exist_ok=True)
-    with open(dst, "w") as f:
-        f.write(text)
+    open(dst, "w").write(solve(open(src).read()))
 
 
 def main():
     a = sys.argv[1:]
-    if len(a) >= 2:
-        run(a[0], a[1])
-    elif a and os.path.exists("/input/" + a[0] + ".in"):
+    if a and os.path.exists("/input/" + a[0] + ".in"):
         run("/input/" + a[0] + ".in", "/output/" + a[0] + ".out")
-    elif a and os.path.isfile(a[0]):
-        sys.stdout.write(solve(open(a[0]).read()))
     elif os.path.isdir("/input") and os.listdir("/input"):
-        for name in sorted(os.listdir("/input")):
-            if name.endswith(".in"):
-                run("/input/" + name, "/output/" + name[:-3] + ".out")
+        for f in sorted(os.listdir("/input")):
+            if f.endswith(".in"):
+                run("/input/" + f, "/output/" + f[:-3] + ".out")
     else:
         sys.stdout.write(solve(sys.stdin.read()))
 
