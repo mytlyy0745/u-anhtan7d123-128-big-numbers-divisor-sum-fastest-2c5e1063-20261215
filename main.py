@@ -2,8 +2,7 @@ import os
 import sys
 from math import gcd, isqrt
 
-SMALL = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)
-BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
+SMALL = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37)  # MR bases too (<2^64)
 
 
 def is_prime(n):
@@ -14,9 +13,7 @@ def is_prime(n):
     while d % 2 == 0:
         d //= 2
         s += 1
-    for a in BASES:
-        if a % n == 0:
-            continue
+    for a in SMALL:
         x = pow(a, d, n)
         if x == 1 or x == n - 1:
             continue
